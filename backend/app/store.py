@@ -5,22 +5,30 @@
 """
 from __future__ import annotations
 
+import copy
 from typing import Any
 
-from app.seed import SEED_ROWS
+from app.seed import AUX_ROWS, SEED_ROWS
 
 
 class Store:
     def __init__(self) -> None:
-        self._tables: dict[str, list[dict[str, Any]]] = {
-            name: [dict(row) for row in rows] for name, rows in SEED_ROWS.items()
-        }
+        self._tables: dict[str, list[dict[str, Any]]] = {}
+        self._aux_tables: dict[str, list[dict[str, Any]]] = {}
+        self.reset()
+
+    def reset(self) -> None:
+        """恢复示例数据；业务表与交班辅助表分开保存，概览只统计业务表。"""
+        self._tables = copy.deepcopy(SEED_ROWS)
+        self._aux_tables = copy.deepcopy(AUX_ROWS)
 
     def module_names(self) -> list[str]:
         return sorted(self._tables)
 
     def rows(self, module: str) -> list[dict[str, Any]]:
-        return self._tables.setdefault(module, [])
+        if module in self._tables:
+            return self._tables[module]
+        return self._aux_tables.setdefault(module, [])
 
     def find(self, module: str, entry_id: int) -> dict[str, Any] | None:
         for row in self.rows(module):

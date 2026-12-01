@@ -71,6 +71,24 @@ npm run dev
 | 技术支撑 | `tech_support` | 支撑记录 | 技术类型、支撑事项、投入设备 |
 | 对外联络 | `liaison` | 联络记录 | 联络对象、联络事项、联络方式 |
 
+## 跨班交班
+
+区域巡逻岗位可以签发“跨班交班包”，供接班队伍在通信保障岗位导入办理接管。
+
+- 签发：`POST /api/handover/packages`，从巡逻记录生成交班单与第 1 版交班文件，
+  文件保留班次、原巡逻编号和现场复查证据。
+- 补报：`POST /api/handover/packages/{id}/supplements`，只更新巡逻记录与任务，
+  不修改已发送的附件；被更正的复查会失效，相关任务转为“待补核”。
+- 导入/接管：`POST /api/handover/imports` 登记文件，同一交班包重复导入不重复登记
+  站点任务；`POST /api/handover/packages/{id}/takeover` 只有指定接班队伍可以确认接管。
+- 领取与架设：`POST /api/handover/claims/{id}/actions`（确认领取/交回任务）、
+  `POST /api/handover/tasks/{id}/erection`（确认架设）。失效复查不能领取器材或
+  确认架设，需先 `recheck` 并重新导出。
+- 文件查看：`GET /api/handover/files/{id}?viewer_team=`，非指定接班队伍只能看到
+  已有隐患；历史版本按版本各自可查，附件原件不会被补报改写。
+
+前端在“区域巡逻”和“通信保障”页面底部提供对应操作面板。
+
 ## 约定
 
 - 全部模块共享`frontend/src/views/WorkbenchView.vue|tsx`和一套资源路由。
